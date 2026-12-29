@@ -36,6 +36,11 @@
         if (savedLang === "nl" || savedLang === "en") {
           document.documentElement.setAttribute("lang", savedLang);
         }
+
+        var savedView = localStorage.getItem("wesfun_view_mode");
+        if (savedView === "compact" || savedView === "cards") {
+          document.documentElement.setAttribute("data-view", savedView);
+        }
       } catch (e) {}
     })();
   </script>
@@ -138,23 +143,48 @@
           <div class="quick-launch-items" id="quick-launch-items"></div>
         </div>
 
-        <!-- Zoekbalk & categoriefilters -->
+        <!-- Zoekbalk, weergave & categoriefilters -->
         <div class="toolbar">
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              class="search-input"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Zoek op tool, portaal, AI, tag of domein..."
-              aria-label="Zoek links"
-            >
-            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Zoek op tool, portaal, AI, tag of domein..."
+                aria-label="Zoek links"
+              >
+              <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+            </div>
+
+            <div class="view-switch" role="group" aria-label="Weergave">
+              <button type="button" class="view-btn" data-view-mode="cards" aria-pressed="true" title="Kaartweergave">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span data-i18n="viewCards">Kaarten</span>
+              </button>
+              <button type="button" class="view-btn" data-view-mode="compact" aria-pressed="false" title="Compacte weergave">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span data-i18n="viewCompact">Compact</span>
+              </button>
+            </div>
           </div>
 
           <div class="filter-pills" id="category-filters" role="tablist" aria-label="Categorieën"></div>

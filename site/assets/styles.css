@@ -592,10 +592,56 @@ kbd {
   margin-bottom: 20px;
 }
 
+.toolbar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.view-btn:hover {
+  color: var(--text-primary);
+}
+
+.view-btn[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .search-icon {
@@ -904,6 +950,108 @@ kbd {
 .context-badge.is-personal {
   background: var(--badge-personal-bg);
   color: var(--badge-personal-fg);
+}
+
+/* ==========================================================================
+   Compact View Mode (Links & Favorieten)
+   ========================================================================== */
+
+[data-view="compact"] .quick-launch {
+  padding: 7px 11px;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+[data-view="compact"] .quick-launch-items {
+  gap: 6px;
+}
+
+[data-view="compact"] .quick-chip {
+  height: 27px;
+  padding: 0 9px;
+  font-size: 12px;
+  gap: 5px;
+}
+
+[data-view="compact"] .quick-chip img {
+  width: 13px;
+  height: 13px;
+}
+
+[data-view="compact"] .links-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[data-view="compact"] .link-card {
+  padding: 9px 11px;
+  border-radius: 10px;
+  justify-content: center;
+}
+
+[data-view="compact"] .link-card:hover {
+  transform: translateY(-1px);
+}
+
+[data-view="compact"] .link-card-top {
+  align-items: center;
+  margin-bottom: 0;
+  gap: 6px;
+}
+
+[data-view="compact"] .link-identity {
+  gap: 9px;
+}
+
+[data-view="compact"] .link-favicon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+[data-view="compact"] .link-favicon {
+  width: 16px;
+  height: 16px;
+}
+
+[data-view="compact"] .link-title-anchor {
+  font-size: 13.5px;
+  gap: 4px;
+}
+
+[data-view="compact"] .link-arrow {
+  width: 11px;
+  height: 11px;
+}
+
+[data-view="compact"] .link-domain {
+  font-size: 11px;
+}
+
+[data-view="compact"] .link-desc {
+  display: none;
+}
+
+[data-view="compact"] .link-card-footer {
+  display: none;
+}
+
+[data-view="compact"] .card-icon-btn {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+
+[data-view="compact"] .card-icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+[data-view="compact"] .link-card:hover .card-icon-btn,
+[data-view="compact"] .card-icon-btn:focus-visible,
+[data-view="compact"] .card-icon-btn.is-pinned {
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -1625,6 +1773,10 @@ kbd {
   .news-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  [data-view="compact"] .links-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 680px) {
@@ -1650,6 +1802,24 @@ kbd {
   .status-grid,
   .news-grid {
     grid-template-columns: 1fr;
+  }
+
+  [data-view="compact"] .links-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .view-switch {
+    justify-content: center;
+  }
+
+  .view-btn {
+    flex: 1;
+    justify-content: center;
   }
 
   .quick-launch {

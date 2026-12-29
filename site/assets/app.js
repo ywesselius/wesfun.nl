@@ -4,6 +4,7 @@
   const STORAGE_KEYS = {
     theme: "wesfun_theme",
     lang: "wesfun_lang",
+    viewMode: "wesfun_view_mode",
     customState: "wesfun_links_state_v1"
   };
 
@@ -19,6 +20,8 @@
       linksHeading: "Cloud, M365 & AI Hub",
       manageLinks: "Beheer & Sync",
       quickLaunchLabel: "Dagelijkse stack",
+      viewCards: "Kaarten",
+      viewCompact: "Compact",
       searchPlaceholder: "Zoek op tool, portaal, AI, tag of domein...",
       allCategory: "Alle",
       pinnedCategory: "Favorieten",
@@ -127,6 +130,8 @@
       linksHeading: "Cloud, M365 & AI Hub",
       manageLinks: "Manage & Sync",
       quickLaunchLabel: "Daily stack",
+      viewCards: "Cards",
+      viewCompact: "Compact",
       searchPlaceholder: "Search by tool, portal, AI, tag, or domain...",
       allCategory: "All",
       pinnedCategory: "Pinned",
@@ -233,6 +238,7 @@
   const state = {
     lang: detectInitialLang(),
     theme: document.documentElement.getAttribute("data-theme") || "light",
+    viewMode: detectInitialViewMode(),
     activeCategory: "all",
     searchQuery: "",
     categories: clone(baseConfig.categories || []),
@@ -262,6 +268,14 @@
     } catch (e) {}
     const browserLang = (navigator.language || "nl").toLowerCase();
     return browserLang.startsWith("en") ? "en" : "nl";
+  }
+
+  function detectInitialViewMode() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.viewMode);
+      if (saved === "compact" || saved === "cards") return saved;
+    } catch (e) {}
+    return "cards";
   }
 
   function t(key) {
@@ -407,6 +421,18 @@
     renderAll();
   }
 
+  function setViewMode(mode) {
+    if (mode !== "cards" && mode !== "compact") return;
+    state.viewMode = mode;
+    document.documentElement.setAttribute("data-view", mode);
+    try {
+      localStorage.setItem(STORAGE_KEYS.viewMode, mode);
+    } catch (e) {}
+    document.querySelectorAll(".view-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-view-mode") === mode));
+    });
+  }
+
   // --- Clock ---
   function updateClock() {
     const el = document.getElementById("local-clock");
@@ -450,6 +476,11 @@
 
     document.querySelectorAll(".lang-btn").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === state.lang));
+    });
+
+    document.documentElement.setAttribute("data-view", state.viewMode);
+    document.querySelectorAll(".view-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-view-mode") === state.viewMode));
     });
   }
 
@@ -626,6 +657,8 @@
     anchor.href = link.url;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
+    const descText = localized(link.desc);
+    if (descText) anchor.title = descText;
 
     const titleText = document.createElement("span");
     titleText.className = "link-title-text";
@@ -1434,6 +1467,12 @@
     document.querySelectorAll(".lang-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setLang(btn.getAttribute("data-lang"));
+      });
+    });
+
+    document.querySelectorAll(".view-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setViewMode(btn.getAttribute("data-view-mode"));
       });
     });
 
