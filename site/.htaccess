@@ -2,13 +2,6 @@
 
 Options -Indexes
 
-# Force HTTPS
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteCond %{HTTPS} !=on
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-</IfModule>
-
 # Custom 404 pagina
 ErrorDocument 404 /404.html
 
