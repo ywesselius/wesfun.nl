@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wesfun.nl — M365, Azure, GitHub &amp; AI Hub</title>
+  <meta name="description" content="Centrale hub met directe links naar Microsoft 365 Admin, Azure, GitHub, AI-tools (Gemini, Copilot) en het laatste Microsoft 365 nieuws op wesfun.nl.">
+  <meta name="theme-color" content="#fafafa" id="meta-theme-color">
+  <link rel="canonical" href="https://wesfun.nl/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wesfun.nl/">
+  <meta property="og:title" content="wesfun.nl — M365, Azure, GitHub &amp; AI Hub">
+  <meta property="og:description" content="Centrale werkplek voor Microsoft 365, Azure, GitHub, AI Copilots en actueel M365-nieuws.">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Modern typography with graceful system fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Prevent theme/language flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("wesfun_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0b0c0e" : "#fafafa");
+
+        var savedLang = localStorage.getItem("wesfun_lang");
+        if (savedLang === "nl" || savedLang === "en") {
+          document.documentElement.setAttribute("lang", savedLang);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Direct naar inhoud</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="#top" class="brand" aria-label="wesfun.nl">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span class="brand-name">wesfun<span class="brand-tld">.nl</span></span>
+        </a>
+
+        <nav class="header-nav" aria-label="Secties">
+          <a href="#links" class="nav-link" data-i18n="navHub">Hub</a>
+          <a href="#m365-news" class="nav-link" data-i18n="navNews">M365 Nieuws</a>
+          <a href="https://www.wesselius.nu" class="nav-link nav-external" target="_blank" rel="noopener noreferrer">
+            <span>wesselius.nu</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10"></path>
+            </svg>
+          </a>
+        </nav>
+      </div>
+
+      <div class="header-controls">
+        <time class="header-clock" id="local-clock" datetime="">--:--</time>
+
+        <button type="button" class="icon-btn" id="open-cli-btn" aria-label="PowerShell &amp; CLI commando's" title="PowerShell &amp; CLI">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Taalkeuze / Language">
+          <button type="button" class="lang-btn" data-lang="nl" aria-pressed="true">NL</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Wissel licht/donker thema" title="Wissel thema">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Centrale M365, Azure, GitHub & AI Hub -->
+    <section id="links" class="links-section" aria-labelledby="links-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="links-heading" class="section-title" data-i18n="linksHeading">Cloud, M365 &amp; AI Hub</h1>
+            <p class="section-subtitle" id="links-summary"></p>
+          </div>
+
+          <div class="section-actions">
+            <button type="button" class="btn btn-secondary" id="open-cli-action-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span data-i18n="cliCheatsheet">CLI &amp; Scripts</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="open-manage-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="manageLinks">Beheer &amp; Sync</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="open-add-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              <span data-i18n="addLink">Link toevoegen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Snelle dagelijkse launchbar (eigen stack & hoofdportalen) -->
+        <div class="quick-launch" aria-label="Snelle toegang">
+          <span class="quick-launch-label" data-i18n="quickLaunchLabel">Dagelijkse stack</span>
+          <div class="quick-launch-items" id="quick-launch-items"></div>
+        </div>
+
+        <!-- Zoekbalk & categoriefilters -->
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Zoek op tool, portaal, AI, tag of domein..."
+              aria-label="Zoek links"
+            >
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
+
+          <div class="filter-pills" id="category-filters" role="tablist" aria-label="Categorieën"></div>
+        </div>
+
+        <!-- Lokale wijzigingen melding -->
+        <div class="local-banner" id="local-banner" hidden>
+          <div class="local-banner-text">
+            <span class="local-dot" aria-hidden="true"></span>
+            <span data-i18n="localChangesBanner">Je hebt eigen wijzigingen opgeslagen in deze browser. Gebruik "Beheer &amp; Sync" om ze permanent in GitHub op te slaan.</span>
+          </div>
+          <button type="button" class="text-link-btn" id="banner-sync-btn" data-i18n="syncNow">Exporteren</button>
+        </div>
+
+        <!-- Grid met link-kaarten -->
+        <div class="links-grid" id="links-grid" aria-live="polite"></div>
+
+        <!-- Lege zoekstatus -->
+        <div class="empty-state" id="empty-state" hidden>
+          <p class="empty-title" data-i18n="noResultsTitle">Geen links gevonden</p>
+          <p class="empty-desc" data-i18n="noResultsDesc">Pas je zoekterm of categoriefilter aan, of voeg een nieuwe link toe.</p>
+          <button type="button" class="btn btn-secondary" id="clear-filters-btn" data-i18n="clearFilters">Filters wissen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laatste Microsoft 365 & Azure Nieuws -->
+    <section id="m365-news" class="news-section" aria-labelledby="news-heading">
+      <div class="container">
+        <div class="news-header">
+          <div>
+            <div class="news-title-row">
+              <h2 id="news-heading" class="news-title" data-i18n="newsHeading">Laatste Microsoft 365 &amp; Azure Nieuws</h2>
+              <span class="live-pill" id="news-status-pill" data-i18n="newsLive">Actueel</span>
+            </div>
+            <p class="section-subtitle" id="news-meta" data-i18n="newsSubtitle">Officiële Microsoft 365 updates, roadmap-wijzigingen, Azure releases en IT Pro artikelen</p>
+          </div>
+
+          <div class="news-header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-news-btn">
+              <svg class="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+              <span data-i18n="newsRefresh">Vernieuwen</span>
+            </button>
+            <a href="https://admin.microsoft.com/Adminportal/Home#/MessageCenter" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="openMessageCenter">Message Center</a>
+          </div>
+        </div>
+
+        <div class="filter-pills news-filters" id="news-filters" role="tablist" aria-label="Nieuwsbronnen"></div>
+
+        <div class="news-grid" id="news-grid" aria-live="polite"></div>
+
+        <div class="news-footer-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="news-toggle-more-btn" hidden data-i18n="newsShowMore">Meer artikelen tonen</button>
+          <div class="news-direct-links">
+            <a href="https://www.microsoft.com/microsoft-365/roadmap" target="_blank" rel="noopener noreferrer">M365 Roadmap &rarr;</a>
+            <a href="https://www.microsoft.com/en-us/microsoft-365/blog/" target="_blank" rel="noopener noreferrer">M365 Blog &rarr;</a>
+            <a href="https://azure.microsoft.com/updates" target="_blank" rel="noopener noreferrer">Azure Updates &rarr;</a>
+            <a href="https://status.cloud.microsoft" target="_blank" rel="noopener noreferrer">Service Status &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        &copy; <span id="footer-year">2026</span> <a href="https://wesfun.nl">wesfun.nl</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="https://www.wesselius.nu" target="_blank" rel="noopener noreferrer">wesselius.nu</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="https://github.com/ywesselius/wesfun.nl" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <p class="footer-shortcuts">
+        <span><kbd>/</kbd> <span data-i18n="shortcutSearch">zoeken</span></span>
+        <span><kbd>Esc</kbd> <span data-i18n="shortcutReset">wissen</span></span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal: Link toevoegen / bewerken -->
+  <dialog class="modal" id="link-modal" aria-labelledby="link-modal-title">
+    <form class="modal-card" id="link-form" method="dialog">
+      <div class="modal-header">
+        <h2 id="link-modal-title" class="modal-title" data-i18n="modalAddTitle">Link toevoegen</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="link-modal" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="link-id">
+
+        <div class="form-field">
+          <label for="link-title" data-i18n="fieldTitle">Naam</label>
+          <input type="text" id="link-title" required maxlength="80" placeholder="bijv. Microsoft Entra Admin">
+        </div>
+
+        <div class="form-field">
+          <label for="link-url" data-i18n="fieldUrl">URL</label>
+          <input type="text" id="link-url" required maxlength="300" placeholder="https://entra.microsoft.com">
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="link-category" data-i18n="fieldCategory">Categorie</label>
+            <select id="link-category"></select>
+          </div>
+
+          <div class="form-field" id="custom-category-field" hidden>
+            <label for="link-custom-category" data-i18n="fieldCustomCategory">Nieuwe categorie</label>
+            <input type="text" id="link-custom-category" maxlength="40" placeholder="bijv. Security &amp; Zero Trust">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="link-badge" data-i18n="fieldBadge">Label / Context (optioneel)</label>
+          <input type="text" id="link-badge" maxlength="24" placeholder="bijv. Privé, Werk, Admin">
+        </div>
+
+        <div class="form-field">
+          <label for="link-desc-nl" data-i18n="fieldDescNl">Omschrijving (NL)</label>
+          <input type="text" id="link-desc-nl" maxlength="180" placeholder="Korte toelichting (optioneel)">
+        </div>
+
+        <div class="form-field">
+          <label for="link-desc-en" data-i18n="fieldDescEn">Omschrijving (EN)</label>
+          <input type="text" id="link-desc-en" maxlength="180" placeholder="Short description (optional)">
+        </div>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="link-pinned">
+          <span data-i18n="fieldPinned">Vastpinnen als favoriet</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-ghost" id="delete-link-btn" hidden data-i18n="delete">Verwijderen</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="link-modal" data-i18n="cancel">Annuleren</button>
+          <button type="submit" class="btn btn-primary" data-i18n="save">Opslaan</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Beheer, Export & GitHub Sync -->
+  <dialog class="modal" id="manage-modal" aria-labelledby="manage-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="manage-modal-title" class="modal-title" data-i18n="manageModalTitle">Links beheren &amp; synchroniseren</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="manage-modal" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body manage-body">
+        <p class="manage-intro" data-i18n="manageIntro">
+          Links die je hier toevoegt worden direct opgeslagen in je browser. Wil je ze voor elk apparaat live zetten op wesfun.nl? Download of kopieer hieronder het bijgewerkte data.js bestand en vervang site/data.js in GitHub.
+        </p>
+
+        <div class="manage-group">
+          <h3 class="manage-subtitle" data-i18n="manageSyncTitle">Publiceren naar GitHub / Vimexx</h3>
+          <div class="manage-actions">
+            <button type="button" class="btn btn-primary" id="copy-datajs-btn" data-i18n="copyDataJs">Kopieer data.js</button>
+            <button type="button" class="btn btn-secondary" id="download-datajs-btn" data-i18n="downloadDataJs">Download data.js</button>
+          </div>
+        </div>
+
+        <div class="manage-group">
+          <h3 class="manage-subtitle" data-i18n="manageBackupTitle">Browser back-up (JSON)</h3>
+          <div class="manage-actions">
+            <button type="button" class="btn btn-secondary" id="export-json-btn" data-i18n="exportJson">Exporteer JSON</button>
+            <label class="btn btn-secondary file-btn">
+              <span data-i18n="importJson">Importeer JSON</span>
+              <input type="file" id="import-json-input" accept="application/json" hidden>
+            </label>
+          </div>
+        </div>
+
+        <div class="manage-group manage-danger">
+          <h3 class="manage-subtitle" data-i18n="manageResetTitle">Standaard links herstellen</h3>
+          <p class="manage-note" data-i18n="manageResetNote">Verwijdert lokale browserwijzigingen en laadt de links opnieuw vanuit site/data.js.</p>
+          <button type="button" class="btn btn-danger-ghost" id="reset-defaults-btn" data-i18n="resetDefaults">Herstel standaard</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="manage-modal" data-i18n="close">Sluiten</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: PowerShell, Azure CLI & M365 Cheatsheet -->
+  <dialog class="modal modal-wide" id="cli-modal" aria-labelledby="cli-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cli-modal-title" class="modal-title" data-i18n="cliModalTitle">M365, Azure &amp; GitHub CLI Snelcommando's</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="cli-modal" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="manage-intro" data-i18n="cliIntro">Klik op een commando om het direct naar je klembord te kopiëren.</p>
+        <div class="cli-list" id="cli-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="cli-modal" data-i18n="close">Sluiten</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="news-data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

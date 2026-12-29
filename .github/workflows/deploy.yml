@@ -1,0 +1,68 @@
+name: Deploy wesfun.nl to Vimexx (FTP)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "scripts/**"
+      - ".github/workflows/deploy.yml"
+  schedule:
+    # Ververs het M365 & Azure nieuws elke 6 uur automatisch
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-wesfun-nl
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build news & deploy to Vimexx
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Refresh Microsoft 365 & Azure news snapshot
+        continue-on-error: true
+        run: node scripts/fetch-news.mjs
+
+      - name: Verify Vimexx FTP secrets
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::FTP_SERVER, FTP_USERNAME en FTP_PASSWORD moeten zijn ingesteld onder Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Deploy site/ to Vimexx via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./site/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            .well-known/**
+            cgi-bin/**
+            invest/**
+            stats/**
