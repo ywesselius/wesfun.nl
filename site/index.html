@@ -55,6 +55,10 @@
 
         <nav class="header-nav" aria-label="Secties">
           <a href="#links" class="nav-link" data-i18n="navHub">Hub</a>
+          <a href="#service-status" class="nav-link nav-status-link" id="header-status-link">
+            <span class="status-dot is-operational" id="header-status-dot" aria-hidden="true"></span>
+            <span data-i18n="navStatus">Status</span>
+          </a>
           <a href="#m365-news" class="nav-link" data-i18n="navNews">M365 Nieuws</a>
           <a href="https://www.wesselius.nu" class="nav-link nav-external" target="_blank" rel="noopener noreferrer">
             <span>wesselius.nu</span>
@@ -173,6 +177,48 @@
           <p class="empty-title" data-i18n="noResultsTitle">Geen links gevonden</p>
           <p class="empty-desc" data-i18n="noResultsDesc">Pas je zoekterm of categoriefilter aan, of voeg een nieuwe link toe.</p>
           <button type="button" class="btn btn-secondary" id="clear-filters-btn" data-i18n="clearFilters">Filters wissen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cloud & Service Outage Overzicht -->
+    <section id="service-status" class="status-section" aria-labelledby="status-heading">
+      <div class="container">
+        <div class="news-header">
+          <div>
+            <div class="news-title-row">
+              <h2 id="status-heading" class="news-title" data-i18n="statusHeading">Outage &amp; Service Status</h2>
+              <span class="status-overall-pill is-operational" id="status-overall-pill" data-i18n="statusAllOperational">Alles operationeel</span>
+            </div>
+            <p class="section-subtitle" id="status-meta" data-i18n="statusSubtitle">Realtime overzicht van Microsoft 365, Azure, GitHub, AI-platformen, Cloudflare &amp; Atlassian</p>
+          </div>
+
+          <div class="news-header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-status-btn">
+              <svg class="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+              <span data-i18n="statusRefresh">Controleer</span>
+            </button>
+            <a href="https://admin.microsoft.com/Adminportal/Home#/servicehealth" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="openTenantHealth">M365 Tenant Health</a>
+          </div>
+        </div>
+
+        <!-- Actieve incidenten (alleen zichtbaar bij storingen) -->
+        <div class="incidents-box" id="status-incidents" hidden aria-live="polite"></div>
+
+        <!-- Status-kaarten -->
+        <div class="status-grid" id="status-grid" aria-live="polite"></div>
+
+        <div class="status-footer-bar">
+          <div class="news-direct-links">
+            <a href="https://status.cloud.microsoft" target="_blank" rel="noopener noreferrer">M365 Status &rarr;</a>
+            <a href="https://azure.status.microsoft" target="_blank" rel="noopener noreferrer">Azure Status &rarr;</a>
+            <a href="https://portal.azure.com/#view/Microsoft_Azure_Health/AzureHealthBrowseBlade/~/serviceIssues" target="_blank" rel="noopener noreferrer">Azure Service Health &rarr;</a>
+            <a href="https://status.vimexx.nl" target="_blank" rel="noopener noreferrer">Vimexx Status &rarr;</a>
+            <a href="https://allestoringen.nl" target="_blank" rel="noopener noreferrer">Allestoringen.nl &rarr;</a>
+          </div>
         </div>
       </div>
     </section>
@@ -382,6 +428,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
+  <script src="status-data.js"></script>
   <script src="news-data.js"></script>
   <script src="assets/app.js"></script>
 </body>

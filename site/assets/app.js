@@ -12,6 +12,7 @@
       pageTitle: "wesfun.nl — M365, Azure, GitHub & AI Hub",
       skipToContent: "Direct naar inhoud",
       navHub: "Hub",
+      navStatus: "Status",
       navNews: "M365 Nieuws",
       cliCheatsheet: "CLI & Scripts",
       addLink: "Link toevoegen",
@@ -27,6 +28,23 @@
       noResultsTitle: "Geen links gevonden",
       noResultsDesc: "Pas je zoekterm of categoriefilter aan, of voeg een nieuwe link toe.",
       clearFilters: "Filters wissen",
+      statusHeading: "Outage & Service Status",
+      statusSubtitle: "Realtime overzicht van Microsoft 365, Azure, GitHub, AI-platformen, Cloudflare & Atlassian",
+      statusRefresh: "Controleer",
+      openTenantHealth: "M365 Tenant Health",
+      statusAllOperational: "Alles operationeel",
+      statusDegradedCount: function (n) { return n === 1 ? "1 dienst met melding" : n + " diensten met melding"; },
+      statusOutageCount: function (n) { return n === 1 ? "1 actieve storing" : n + " actieve storingen"; },
+      statusLabelOperational: "Operationeel",
+      statusLabelDegraded: "Verstoord",
+      statusLabelOutage: "Storing",
+      statusLabelMaintenance: "Onderhoud",
+      statusLabelUnknown: "Controleer",
+      statusDefaultOk: "Alle systemen operationeel",
+      statusCheckPage: "Open officiële statuspagina",
+      statusDetailsLink: "Details →",
+      statusCheckedAt: "Gecontroleerd",
+      toastStatusRefreshed: "Servicestatus bijgewerkt",
       newsHeading: "Laatste Microsoft 365 & Azure Nieuws",
       newsLive: "Actueel",
       newsLiveFeed: "Live RSS",
@@ -102,6 +120,7 @@
       pageTitle: "wesfun.nl — M365, Azure, GitHub & AI Hub",
       skipToContent: "Skip to content",
       navHub: "Hub",
+      navStatus: "Status",
       navNews: "M365 News",
       cliCheatsheet: "CLI & Scripts",
       addLink: "Add link",
@@ -117,6 +136,23 @@
       noResultsTitle: "No links found",
       noResultsDesc: "Adjust your search query or category filter, or add a new link.",
       clearFilters: "Clear filters",
+      statusHeading: "Outage & Service Status",
+      statusSubtitle: "Real-time health overview for Microsoft 365, Azure, GitHub, AI platforms, Cloudflare & Atlassian",
+      statusRefresh: "Check now",
+      openTenantHealth: "M365 Tenant Health",
+      statusAllOperational: "All operational",
+      statusDegradedCount: function (n) { return n === 1 ? "1 service degraded" : n + " services degraded"; },
+      statusOutageCount: function (n) { return n === 1 ? "1 active outage" : n + " active outages"; },
+      statusLabelOperational: "Operational",
+      statusLabelDegraded: "Degraded",
+      statusLabelOutage: "Outage",
+      statusLabelMaintenance: "Maintenance",
+      statusLabelUnknown: "Check page",
+      statusDefaultOk: "All systems operational",
+      statusCheckPage: "Open official status page",
+      statusDetailsLink: "Details →",
+      statusCheckedAt: "Checked",
+      toastStatusRefreshed: "Service status refreshed",
       newsHeading: "Latest Microsoft 365 & Azure News",
       newsLive: "Latest",
       newsLiveFeed: "Live RSS",
@@ -191,6 +227,7 @@
   };
 
   const baseConfig = window.WESFUN_SITE || { categories: [], links: [], quickLaunchIds: [], cliCommands: [] };
+  const initialStatus = window.WESFUN_STATUS || { generatedAt: null, mode: "snapshot", overall: "operational", services: [] };
   const initialNews = window.WESFUN_NEWS || { generatedAt: null, mode: "snapshot", items: [] };
 
   const state = {
@@ -201,6 +238,9 @@
     categories: clone(baseConfig.categories || []),
     links: clone(baseConfig.links || []),
     hasLocalChanges: false,
+    statusServices: Array.isArray(initialStatus.services) ? initialStatus.services : [],
+    statusUpdatedAt: initialStatus.generatedAt || null,
+    statusOverall: initialStatus.overall || "operational",
     newsItems: Array.isArray(initialNews.items) ? initialNews.items : [],
     newsUpdatedAt: initialNews.generatedAt || null,
     newsMode: initialNews.mode || "snapshot",
@@ -706,6 +746,210 @@
     grid.appendChild(frag);
   }
 
+  // --- Cloud & Service Outage Status ---
+  function getStatusBadgeLabel(status) {
+    switch (status) {
+      case "operational": return t("statusLabelOperational");
+      case "degraded": return t("statusLabelDegraded");
+      case "outage": return t("statusLabelOutage");
+      case "maintenance": return t("statusLabelMaintenance");
+      default: return t("statusLabelUnknown");
+    }
+  }
+
+  function renderStatus() {
+    const grid = document.getElementById("status-grid");
+    const incidentsBox = document.getElementById("status-incidents");
+    const overallPill = document.getElementById("status-overall-pill");
+    const headerDot = document.getElementById("header-status-dot");
+    const metaEl = document.getElementById("status-meta");
+    if (!grid) return;
+
+    const services = state.statusServices || [];
+    const outageCount = services.filter(function (s) { return s.status === "outage"; }).length;
+    const degradedCount = services.filter(function (s) { return s.status === "degraded" || s.status === "maintenance"; }).length;
+
+    let overallClass = "is-operational";
+    let overallText = t("statusAllOperational");
+    if (outageCount > 0) {
+      overallClass = "is-outage";
+      overallText = I18N[state.lang].statusOutageCount(outageCount);
+    } else if (degradedCount > 0) {
+      overallClass = "is-degraded";
+      overallText = I18N[state.lang].statusDegradedCount(degradedCount);
+    }
+
+    if (overallPill) {
+      overallPill.className = "status-overall-pill " + overallClass;
+      overallPill.textContent = overallText;
+    }
+
+    if (headerDot) {
+      headerDot.className = "status-dot " + overallClass;
+    }
+
+    if (metaEl) {
+      const rel = formatRelativeTime(state.statusUpdatedAt);
+      metaEl.textContent = rel
+        ? t("statusSubtitle") + " · " + t("statusCheckedAt") + ": " + rel
+        : t("statusSubtitle");
+    }
+
+    // Active incidents banner
+    const activeIncidents = [];
+    services.forEach(function (svc) {
+      if (Array.isArray(svc.incidents) && svc.incidents.length > 0) {
+        svc.incidents.forEach(function (inc) {
+          activeIncidents.push({ service: svc.name, severity: svc.status, incident: inc });
+        });
+      }
+    });
+
+    if (incidentsBox) {
+      incidentsBox.textContent = "";
+      if (activeIncidents.length > 0) {
+        incidentsBox.hidden = false;
+        incidentsBox.className = "incidents-box" + (outageCount === 0 ? " is-warning" : "");
+        activeIncidents.slice(0, 6).forEach(function (entry) {
+          const row = document.createElement("div");
+          row.className = "incident-row";
+
+          const main = document.createElement("div");
+          main.className = "incident-main";
+
+          const dot = document.createElement("span");
+          dot.className = "status-dot is-" + (entry.severity || "degraded");
+          dot.setAttribute("aria-hidden", "true");
+
+          const svcSpan = document.createElement("span");
+          svcSpan.className = "incident-service";
+          svcSpan.textContent = entry.service + ":";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "incident-title";
+          titleSpan.textContent = entry.incident.title;
+
+          main.appendChild(dot);
+          main.appendChild(svcSpan);
+          main.appendChild(titleSpan);
+
+          const link = document.createElement("a");
+          link.className = "incident-link";
+          link.href = entry.incident.url || "#";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = t("statusDetailsLink");
+
+          row.appendChild(main);
+          row.appendChild(link);
+          incidentsBox.appendChild(row);
+        });
+      } else {
+        incidentsBox.hidden = true;
+      }
+    }
+
+    // Status cards
+    grid.textContent = "";
+    const frag = document.createDocumentFragment();
+    services.forEach(function (svc) {
+      const card = document.createElement("a");
+      card.className = "status-card is-" + (svc.status || "unknown");
+      card.href = svc.url;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      const top = document.createElement("div");
+      top.className = "status-card-top";
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "status-card-name-wrap";
+
+      const dot = document.createElement("span");
+      dot.className = "status-dot is-" + (svc.status || "unknown");
+      dot.setAttribute("aria-hidden", "true");
+
+      const name = document.createElement("span");
+      name.className = "status-card-name";
+      name.textContent = svc.name;
+
+      nameWrap.appendChild(dot);
+      nameWrap.appendChild(name);
+
+      const badge = document.createElement("span");
+      badge.className = "status-badge is-" + (svc.status || "unknown");
+      badge.textContent = getStatusBadgeLabel(svc.status);
+
+      top.appendChild(nameWrap);
+      top.appendChild(badge);
+
+      const detail = document.createElement("p");
+      detail.className = "status-card-detail";
+      detail.textContent = svc.detail || (svc.status === "operational" ? t("statusDefaultOk") : t("statusCheckPage"));
+
+      const meta = document.createElement("div");
+      meta.className = "status-card-meta";
+
+      const cat = document.createElement("span");
+      cat.textContent = svc.category || "";
+
+      const dom = document.createElement("span");
+      dom.textContent = getDomain(svc.url);
+
+      meta.appendChild(cat);
+      meta.appendChild(dom);
+
+      card.appendChild(top);
+      card.appendChild(detail);
+      card.appendChild(meta);
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+  }
+
+  function fetchLiveStatus(manual) {
+    if (window.location.protocol === "file:") {
+      if (manual) showToast(t("toastStatusRefreshed"));
+      return;
+    }
+
+    const refreshBtn = document.getElementById("refresh-status-btn");
+    if (refreshBtn) refreshBtn.classList.add("is-spinning");
+
+    const endpoints = [
+      "api/status.php" + (manual ? "?refresh=1" : ""),
+      "status.json?t=" + Date.now()
+    ];
+
+    function tryEndpoint(index) {
+      if (index >= endpoints.length) {
+        if (refreshBtn) refreshBtn.classList.remove("is-spinning");
+        return;
+      }
+      fetch(endpoints[index], { headers: { Accept: "application/json" } })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (payload) {
+          if (!payload || !Array.isArray(payload.services) || payload.services.length === 0) {
+            throw new Error("Empty status payload");
+          }
+          state.statusServices = payload.services;
+          state.statusUpdatedAt = payload.generatedAt || new Date().toISOString();
+          state.statusOverall = payload.overall || "operational";
+          renderStatus();
+          if (manual) showToast(t("toastStatusRefreshed"));
+          if (refreshBtn) refreshBtn.classList.remove("is-spinning");
+        })
+        .catch(function () {
+          tryEndpoint(index + 1);
+        });
+    }
+
+    tryEndpoint(0);
+  }
+
   // --- M365 & Azure News Feed ---
   function renderNewsFilters() {
     const container = document.getElementById("news-filters");
@@ -959,6 +1203,7 @@
     renderQuickLaunch();
     renderCategoryFilters();
     renderLinks();
+    renderStatus();
     renderNewsFilters();
     renderNews();
     renderCliList();
@@ -1221,6 +1466,10 @@
     document.getElementById("open-cli-btn").addEventListener("click", openCli);
     document.getElementById("open-cli-action-btn").addEventListener("click", openCli);
 
+    document.getElementById("refresh-status-btn").addEventListener("click", function () {
+      fetchLiveStatus(true);
+    });
+
     document.getElementById("refresh-news-btn").addEventListener("click", function () {
       fetchLiveNews(true);
     });
@@ -1323,8 +1572,10 @@
     loadLocalState();
     bindEvents();
     renderAll();
+    fetchLiveStatus(false);
     fetchLiveNews(false);
     setInterval(updateClock, 30000);
+    setInterval(function () { fetchLiveStatus(false); }, 300000);
   }
 
   if (document.readyState === "loading") {

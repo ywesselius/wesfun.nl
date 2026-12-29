@@ -31,6 +31,10 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Refresh Cloud & Service status snapshot
+        continue-on-error: true
+        run: node scripts/fetch-status.mjs
+
       - name: Refresh Microsoft 365 & Azure news snapshot
         continue-on-error: true
         run: node scripts/fetch-news.mjs
