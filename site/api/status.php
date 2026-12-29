@@ -9,10 +9,10 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: public, max-age=120');
+header('Cache-Control: public, max-age=60');
 
 $cacheFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wesfun_cloud_status_cache_v1.json';
-$cacheTtlSeconds = 300; // 5 minuten
+$cacheTtlSeconds = 180; // 3 minuten
 $minRefreshInterval = 30;
 $forceRefresh = isset($_GET['refresh']) && $_GET['refresh'] === '1';
 

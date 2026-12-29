@@ -7,10 +7,10 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: public, max-age=300');
+header('Cache-Control: public, max-age=180');
 
 $cacheFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wesfun_m365_news_cache_v1.json';
-$cacheTtlSeconds = 1800; // 30 minuten
+$cacheTtlSeconds = 900; // 15 minuten
 $minRefreshInterval = 60; // Voorkom spam op ?refresh=1
 $forceRefresh = isset($_GET['refresh']) && $_GET['refresh'] === '1';
 

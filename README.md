@@ -21,8 +21,8 @@ Centrale startpagina en werkplek voor **Microsoft 365 Admin**, **Azure**, **GitH
     ├── news.json                 # Gegenereerde nieuws-snapshot (fallback)
     ├── news-data.js              # JS-snapshot voor directe weergave zonder wachttijd
     ├── api/
-    │   ├── status.php            # Live parallelle outage-monitor op Vimexx (5 min cache)
-    │   └── news.php              # Live server-side RSS-aggregator op Vimexx (30 min cache)
+    │   ├── status.php            # Live parallelle outage-monitor op Vimexx (3 min cache)
+    │   └── news.php              # Live server-side RSS-aggregator op Vimexx (15 min cache)
     └── assets/
         ├── styles.css            # Licht/donker design system
         └── app.js                # Zoeken (/), filters, pinnen, bewerken, status & live nieuws
@@ -32,8 +32,8 @@ Centrale startpagina en werkplek voor **Microsoft 365 Admin**, **Azure**, **GitH
 
 - **Dagelijkse stack-balk**: Directe toegang tot Google Gemini (Privé), GitHub Copilot (Privé), Microsoft 365 Copilot (Werk), M365 Admin, Entra, Intune, Azure Portal en GitHub.
 - **Ruim 55 gecureerde links** verdeeld over 7 categorieën (`AI & Copilots`, `M365 Admin`, `Azure & Cloud`, `GitHub & Dev`, `M365 & Azure Tools`, `M365 Nieuws & Docs`, `Eigen Sites & Hosting`).
-- **Outage & Service Status overzicht**: Live statusmonitor (met status-indicator in de header) voor **Microsoft 365**, **Microsoft Azure**, **Azure DevOps**, **GitHub & Copilot**, **Google Cloud & Gemini**, **Cloudflare**, **OpenAI / ChatGPT**, **Anthropic / Claude** en **Atlassian Cloud** via `api/status.php` (5 min cache) + fallback snapshot, inclusief actieve storingsmeldingen en directe links naar M365 Tenant Health, Azure Service Health, Vimexx Status en Allestoringen.nl.
-- **Laatste Microsoft 365 & Azure Nieuws**: Live gevoed vanuit officiële feeds (M365 Blog, M365 Roadmap, Azure Updates, Office 365 for IT Pros en Practical 365) via `api/news.php` op Vimexx met automatische 6-uurs snapshot-fallback via GitHub Actions.
+- **Outage & Service Status overzicht**: Live statusmonitor (met status-indicator in de header) voor **Microsoft 365**, **Microsoft Azure**, **Azure DevOps**, **GitHub & Copilot**, **Google Cloud & Gemini**, **Cloudflare**, **OpenAI / ChatGPT**, **Anthropic / Claude** en **Atlassian Cloud** via `api/status.php` (3 min cache + automatische browser-refresh elke 3 min), inclusief actieve storingsmeldingen en directe links naar M365 Tenant Health, Azure Service Health, Vimexx Status en Allestoringen.nl.
+- **Laatste Microsoft 365 & Azure Nieuws**: Live gevoed vanuit officiële feeds (M365 Blog, M365 Roadmap, Azure Updates, Office 365 for IT Pros en Practical 365) via `api/news.php` op Vimexx (15 min cache + automatische browser-refresh elke 15 min) met 6-uurs snapshot-fallback via GitHub Actions.
 - **CLI & Scripts cheatsheet**: Veelgebruikte PowerShell-, Graph-, Exchange-, Azure CLI-, Microsoft365DSC- en Maester-commando's met 1-klik kopieerfunctie.
 - **Zelf beheren in de browser**: Voeg links toe, pin favorieten vast of bewerk omschrijvingen; gebruik **Beheer & Sync** om het bijgewerkte `site/data.js` te kopiëren/downloaden en via GitHub te publiceren.
 - **Sneltoetsen**: druk `/` om direct te zoeken en `Esc` om het zoekveld te wissen.

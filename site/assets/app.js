@@ -254,7 +254,14 @@
     newsExpanded: false
   };
 
+  const REFRESH_INTERVALS = {
+    statusMs: 3 * 60 * 1000, // 3 minuten
+    newsMs: 15 * 60 * 1000   // 15 minuten
+  };
+
   let toastTimer = null;
+  let lastStatusFetchMs = 0;
+  let lastNewsFetchMs = 0;
 
   // --- Utilities ---
   function clone(obj) {
@@ -941,6 +948,7 @@
   }
 
   function fetchLiveStatus(manual) {
+    lastStatusFetchMs = Date.now();
     if (window.location.protocol === "file:") {
       if (manual) showToast(t("toastStatusRefreshed"));
       return;
@@ -1146,6 +1154,7 @@
   }
 
   function fetchLiveNews(manual) {
+    lastNewsFetchMs = Date.now();
     if (window.location.protocol === "file:") {
       if (manual) showToast(t("toastNewsRefreshed"));
       return;
@@ -1604,6 +1613,37 @@
   }
 
   // --- Init ---
+  function startAutoRefresh() {
+    setInterval(function () {
+      if (!document.hidden) fetchLiveStatus(false);
+    }, REFRESH_INTERVALS.statusMs);
+
+    setInterval(function () {
+      if (!document.hidden) fetchLiveNews(false);
+    }, REFRESH_INTERVALS.newsMs);
+
+    // Direct verversen bij terugkeren naar tabblad als interval verstreken is
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (now - lastStatusFetchMs >= REFRESH_INTERVALS.statusMs) {
+        fetchLiveStatus(false);
+      }
+      if (now - lastNewsFetchMs >= REFRESH_INTERVALS.newsMs) {
+        fetchLiveNews(false);
+      }
+    });
+
+    // Houd klok en relatieve tijdstempels ("x min geleden") actueel
+    setInterval(function () {
+      updateClock();
+      if (!document.hidden) {
+        renderStatus();
+        renderNews();
+      }
+    }, 60000);
+  }
+
   function init() {
     const yearEl = document.getElementById("footer-year");
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -1613,8 +1653,7 @@
     renderAll();
     fetchLiveStatus(false);
     fetchLiveNews(false);
-    setInterval(updateClock, 30000);
-    setInterval(function () { fetchLiveStatus(false); }, 300000);
+    startAutoRefresh();
   }
 
   if (document.readyState === "loading") {
